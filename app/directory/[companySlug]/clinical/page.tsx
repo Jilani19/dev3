@@ -1,6 +1,5 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { Stethoscope, ExternalLink, Activity, Users, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { DataProvenanceTooltip } from '@/components/ui/DataProvenanceTooltip';
@@ -8,10 +7,7 @@ import { DataProvenanceTooltip } from '@/components/ui/DataProvenanceTooltip';
 export default async function ClinicalPage({ params }: { params: Promise<{ companySlug: string }> }) {
   const { companySlug } = await params;
   
-  const company = await prisma.company.findFirst({
-    where: { slug: companySlug },
-    include: { clinicalTrials: { orderBy: { createdAt: 'desc' } } }
-  });
+  const company: any = await (await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/company/${companySlug}`, { next: { revalidate: 60 } })).json().then(res => res.data);
 
   if (!company) notFound();
 
@@ -114,7 +110,7 @@ export default async function ClinicalPage({ params }: { params: Promise<{ compa
                  { label: 'Phase 2', count: phase2, color: 'bg-indigo-400' },
                  { label: 'Phase 3', count: phase3, color: 'bg-purple-500' },
                  { label: 'Phase 4', count: phase4, color: 'bg-emerald-400' },
-               ].map(p => (
+               ].map((p: any) => (
                  <div key={p.label} className="flex items-center gap-3 text-xs">
                    <span className="w-14 font-bold text-slate-600 shrink-0">{p.label}</span>
                    <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">

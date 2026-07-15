@@ -15,14 +15,15 @@ export function Hero() {
   });
 
   useEffect(() => {
-    fetch('/api/companies?stats=true')
-      .then(res => res.json())
-      .then(data => {
-        if (data && data.total !== undefined) {
-          setStats(data);
-        }
-      })
-      .catch(err => console.error("Failed to fetch live stats", err));
+    import('@/lib/axios').then(({ api }) => {
+      api.get('/company/stats')
+        .then(res => {
+          if (res.data && res.data.total !== undefined) {
+            setStats(res.data);
+          }
+        })
+        .catch(err => console.error("Failed to fetch live stats", err));
+    });
   }, []);
 
   return (

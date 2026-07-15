@@ -31,6 +31,11 @@ export interface Company {
   latitude?: number;
   longitude?: number;
   district?: string;
+  slug?: string;
+  distanceKm?: number;
+  tier?: number;
+  completenessScore?: number;
+  categorySlug?: string;
 }
 
 

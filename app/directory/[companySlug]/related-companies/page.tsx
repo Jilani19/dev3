@@ -1,39 +1,18 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { Network, Building2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import Link from 'next/link';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 
 export default async function RelatedCompaniesPage({ params }: { params: Promise<{ companySlug: string }> }) {
   const { companySlug } = await params;
   
-  const company = await prisma.company.findFirst({
-    where: { slug: companySlug },
-    include: { categories: true }
-  });
+  const company: any = await (await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/company/${companySlug}`, { next: { revalidate: 60 } })).json().then(res => res.data);
 
   if (!company) notFound();
 
-  // Find related companies by matching categories
-  const categoryIds = company.categories.map(c => c.id);
-  
-  let relatedCompanies: any[] = [];
-  
-  if (categoryIds.length > 0) {
-    relatedCompanies = await prisma.company.findMany({
-      where: {
-        id: { not: company.id },
-        categories: {
-          some: {
-            id: { in: categoryIds }
-          }
-        },
-        isDeleted: false
-      },
-      take: 9
-    });
-  }
+  const relatedCompanies = company.relatedCompanies || [];
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -51,13 +30,7 @@ export default async function RelatedCompaniesPage({ params }: { params: Promise
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {relatedCompanies.map((comp: any) => (
               <Link href={`/directory/${comp.slug}/overview`} key={comp.id} className="flex flex-col p-5 border border-slate-100 rounded-2xl bg-white shadow-sm hover:shadow-md hover:border-[#2950DA]/30 transition-all group">
-                <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl mb-4 flex items-center justify-center shrink-0 overflow-hidden">
-                  {comp.logoUrl ? (
-                    <img src={comp.logoUrl} alt={comp.name} className="w-full h-full object-contain p-2" />
-                  ) : (
-                    <Building2 size={24} className="text-slate-300" />
-                  )}
-                </div>
+                <CompanyLogo slug={comp.slug} name={comp.name} size={48} padding={8} className="mb-4" />
                 <h4 className="font-black text-slate-900 leading-snug group-hover:text-[#2950DA] transition-colors mb-1 truncate">
                   {comp.name}
                 </h4>

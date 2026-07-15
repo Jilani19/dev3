@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bookmark, MapPin, Globe, Users, CheckCircle2, ArrowRight, Building2 } from "lucide-react";
 import { Company } from "../services/company.service";
 import { useBookmarks } from "../hooks/useBookmarks";
+import { CompanyLogo } from "@/components/ui/CompanyLogo";
 
 export const CompanyListCard = React.memo(function CompanyListCard({ company }: { company: Company }) {
   const { isBookmarked, toggleBookmark } = useBookmarks();
@@ -17,7 +18,6 @@ export const CompanyListCard = React.memo(function CompanyListCard({ company }: 
   };
   
   const domain = getDomain(company.website);
-  const logoSrc = (!imageError && company.logoUrl) ? company.logoUrl : null;
   const tags = [company.industry, company.category, company.companyType].filter(Boolean).slice(0, 3);
 
   return (
@@ -27,18 +27,13 @@ export const CompanyListCard = React.memo(function CompanyListCard({ company }: 
       <div className="absolute top-1/2 left-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-[40px] -ml-16 -mt-16 pointer-events-none transition-transform duration-700 group-hover:scale-150"></div>
 
       {/* Logo Glass Container */}
-      <div className="relative z-10 shrink-0 w-20 h-20 md:w-28 md:h-28 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-[#0F172A] rounded-2xl shadow-[0_8px_16px_-4px_rgba(0,0,0,0.1)] border border-slate-200/50 dark:border-white/10 flex items-center justify-center p-4 transition-transform duration-500 group-hover:scale-105 group-hover:rotate-1 overflow-hidden">
-        {logoSrc ? (
-          <img 
-            src={logoSrc} 
-            alt={company.name} 
-            className="max-w-full max-h-full object-contain mix-blend-multiply dark:mix-blend-normal"
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <span className="text-3xl font-black bg-gradient-to-br from-indigo-500 to-blue-600 bg-clip-text text-transparent uppercase tracking-wider">{company.name.substring(0,2)}</span>
-        )}
-      </div>
+      <CompanyLogo 
+        slug={company.slug} 
+        name={company.name} 
+        size={112} 
+        padding={16} 
+        className="w-20 h-20 md:w-28 md:h-28 z-10 transition-transform duration-500 group-hover:scale-105 group-hover:rotate-1" 
+      />
 
       {/* Content */}
       <div className="flex-1 flex flex-col w-full relative z-10">

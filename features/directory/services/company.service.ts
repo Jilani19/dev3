@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "@/lib/axios";
 
 export interface Company {
   id: string;
@@ -55,7 +55,7 @@ export interface CompanyResponse {
 class CompanyService {
   async getCompanies(filters: CompanyFilters): Promise<CompanyResponse> {
     try {
-      const response = await axios.get("/api/companies", { params: filters });
+      const response = await api.get("/api/v1/company", { params: filters });
       return response.data;
     } catch (error) {
       console.error("API error fetching companies:", error);
@@ -65,7 +65,7 @@ class CompanyService {
 
   async getStats() {
     try {
-      const response = await axios.get("/api/companies?stats=true");
+      const response = await api.get("/api/v1/company/stats");
       return response.data;
     } catch (e) {
       return {

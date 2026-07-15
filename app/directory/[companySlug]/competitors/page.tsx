@@ -1,28 +1,22 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { Swords, Building2 } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 import Link from 'next/link';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 
 export default async function CompetitorsPage({ params }: { params: Promise<{ companySlug: string }> }) {
   const { companySlug } = await params;
   
-  const company = await prisma.company.findFirst({
-    where: { slug: companySlug },
-    include: { 
-      competitorsAsSource: { include: { targetCompany: true } },
-      competitorsAsTarget: { include: { sourceCompany: true } }
-    }
-  });
+  const company: any = await (await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/company/${companySlug}`, { next: { revalidate: 60 } })).json().then(res => res.data);
 
   if (!company) notFound();
 
   // Combine competitors from both relations
   const competitors = [
-    ...company.competitorsAsSource.map(c => c.targetCompany),
-    ...company.competitorsAsTarget.map(c => c.sourceCompany)
-  ].filter((v, i, a) => a.findIndex(t => (t.id === v.id)) === i); // deduplicate
+    ...(company?.competitorsAsSource || []).map((c: any) => c.targetCompany),
+    ...(company?.competitorsAsTarget || []).map((c: any) => c.sourceCompany)
+  ].filter((v: any, i: number, a: any[]) => a.findIndex((t: any) => (t.id === v.id)) === i); // deduplicate
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -40,13 +34,7 @@ export default async function CompetitorsPage({ params }: { params: Promise<{ co
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {competitors.map((comp: any) => (
               <Link href={`/directory/${comp.slug}/overview`} key={comp.id} className="flex flex-col p-5 border border-slate-100 rounded-2xl bg-white shadow-sm hover:shadow-md hover:border-[#2950DA]/30 transition-all group">
-                <div className="w-12 h-12 bg-slate-50 border border-slate-100 rounded-xl mb-4 flex items-center justify-center shrink-0 overflow-hidden">
-                  {comp.logoUrl ? (
-                    <img src={comp.logoUrl} alt={comp.name} className="w-full h-full object-contain p-2" />
-                  ) : (
-                    <Building2 size={24} className="text-slate-300" />
-                  )}
-                </div>
+                <CompanyLogo slug={comp.slug} name={comp.name} size={48} padding={8} className="mb-4" />
                 <h4 className="font-black text-slate-900 leading-snug group-hover:text-[#2950DA] transition-colors mb-1 truncate">
                   {comp.name}
                 </h4>

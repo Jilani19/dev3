@@ -1,11 +1,11 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import Hero from '@/features/company/components/Hero';
 import KPIBar from '@/features/company/components/KPIBar';
 import SidebarNavigation from '@/features/company/components/SidebarNavigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 import { 
   Building2, LineChart, FileText, Newspaper, 
   MapPin, Stethoscope, Factory, Users, 
@@ -13,23 +13,7 @@ import {
 } from 'lucide-react';
 
 async function getCompanyData(slug: string) {
-  const company = await prisma.company.findFirst({
-    where: { slug },
-    include: {
-      _count: {
-        select: {
-          subsidiaries: true,
-          products: true,
-          clinicalTrials: true,
-          patents: true,
-          news: true,
-          jobs: true,
-          documents: true,
-          facilities: true,
-        }
-      }
-    }
-  });
+  const company: any = await (await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/company/${slug}`, { next: { revalidate: 60 } })).json().then(res => res.data);
   return company;
 }
 
@@ -71,12 +55,8 @@ export default async function CompanyLayout({
            </div>
 
            {/* Logo Card */}
-           <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex items-center justify-center aspect-square relative w-full overflow-hidden">
-              {company.logoUrl ? (
-                <Image src={company.logoUrl} alt={company.name} fill className="object-contain p-8" />
-              ) : (
-                <span className="text-6xl font-black text-slate-300">{company.name.charAt(0)}</span>
-              )}
+           <div className="w-full flex">
+              <CompanyLogo slug={company.slug} name={company.name} size={280} padding={32} className="rounded-3xl w-full aspect-square !h-auto border border-slate-200 shadow-sm" />
            </div>
 
            {/* Verification Status */}

@@ -1,6 +1,5 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { Package, ShieldCheck, FlaskConical, ExternalLink, Activity } from 'lucide-react';
 import Link from 'next/link';
 import { DataProvenanceTooltip } from '@/components/ui/DataProvenanceTooltip';
@@ -8,10 +7,7 @@ import { DataProvenanceTooltip } from '@/components/ui/DataProvenanceTooltip';
 export default async function ProductsPage({ params }: { params: Promise<{ companySlug: string }> }) {
   const { companySlug } = await params;
   
-  const company = await prisma.company.findFirst({
-    where: { slug: companySlug },
-    include: { products: { orderBy: { createdAt: 'desc' } } }
-  });
+  const company: any = await (await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/company/${companySlug}`, { next: { revalidate: 60 } })).json().then(res => res.data);
 
   if (!company) notFound();
 

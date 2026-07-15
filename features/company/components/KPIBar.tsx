@@ -1,5 +1,5 @@
 import React from 'react';
-import { Company } from '@prisma/client';
+import { Company } from '@/types/company';
 import { Users, Package, Factory, CircleDollarSign } from 'lucide-react';
 import { formatCurrency } from '@/lib/format';
 

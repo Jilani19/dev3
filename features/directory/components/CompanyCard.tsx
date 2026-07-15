@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bookmark, ShieldCheck, Star, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Company } from "../services/company.service";
 import { useBookmarks } from "../hooks/useBookmarks";
+import { CompanyLogo } from "@/components/ui/CompanyLogo";
 
 export const CompanyCard = React.memo(function CompanyCard({ company, basePath }: { company: Company, basePath?: string }) {
   const { isBookmarked, toggleBookmark } = useBookmarks();
@@ -20,7 +21,6 @@ export const CompanyCard = React.memo(function CompanyCard({ company, basePath }
   };
   
   const domain = getDomain(company.website);
-  const logoSrc = (!imageError && company.logoUrl) ? company.logoUrl : null;
 
   return (
     <div className="flex flex-col bg-white dark:bg-[#0B1120] rounded-[24px] border border-slate-100/80 dark:border-white/[0.08] shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-12px_rgba(79,70,229,0.15)] dark:hover:shadow-[0_20px_40px_-12px_rgba(79,70,229,0.3)] transition-all duration-500 overflow-hidden group relative z-0 hover:-translate-y-1">
@@ -34,18 +34,13 @@ export const CompanyCard = React.memo(function CompanyCard({ company, basePath }
 
         <div className="flex items-start justify-between w-full z-10 relative">
           {/* Logo Glass Container */}
-          <div className="w-[84px] h-[84px] bg-white/70 dark:bg-black/40 backdrop-blur-md rounded-2xl shadow-[0_8px_16px_-4px_rgba(0,0,0,0.1)] border border-white dark:border-white/10 flex items-center justify-center p-3 transition-transform duration-500 group-hover:scale-105 group-hover:rotate-1">
-            {logoSrc ? (
-              <img 
-                src={logoSrc} 
-                alt={company.name} 
-                className="max-w-full max-h-full object-contain mix-blend-multiply dark:mix-blend-normal"
-                onError={() => setImageError(true)}
-              />
-            ) : (
-              <span className="text-2xl font-black bg-gradient-to-br from-indigo-500 to-blue-600 bg-clip-text text-transparent uppercase tracking-wider">{company.name.substring(0,2)}</span>
-            )}
-          </div>
+          <CompanyLogo 
+            slug={company.slug} 
+            name={company.name} 
+            size={84} 
+            padding={12} 
+            className="transition-transform duration-500 group-hover:scale-105 group-hover:rotate-1" 
+          />
 
           <div className="flex flex-col items-end gap-2">
             <button 

@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "@/lib/axios";
 
 export interface Category {
   id: string;
@@ -10,7 +10,7 @@ export interface Category {
 class CategoryService {
   async getCategories(): Promise<Category[]> {
     try {
-      const response = await axios.get("/api/companies?stats=true");
+      const response = await api.get("/api/v1/company/stats");
       const stats = response.data;
       
       return [

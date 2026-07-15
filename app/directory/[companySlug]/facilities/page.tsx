@@ -1,6 +1,5 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
 import { Factory, MapPin, Globe2 } from 'lucide-react';
 import GlobalMap from '@/features/company/components/GlobalMap';
 import { DataProvenanceTooltip } from '@/components/ui/DataProvenanceTooltip';
@@ -8,20 +7,17 @@ import { DataProvenanceTooltip } from '@/components/ui/DataProvenanceTooltip';
 export default async function FacilitiesPage({ params }: { params: Promise<{ companySlug: string }> }) {
   const { companySlug } = await params;
   
-  const company = await prisma.company.findFirst({
-    where: { slug: companySlug },
-    include: { facilities: { orderBy: { createdAt: 'desc' } } }
-  });
+  const company: any = await (await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/company/${companySlug}`, { next: { revalidate: 60 } })).json().then(res => res.data);
 
   if (!company) notFound();
 
   const facilities = company.facilities;
 
   // Compute analytics
-  const countries = Array.from(new Set(facilities.map(f => f.country).filter(Boolean)));
-  const hqCount = facilities.filter(f => f.type?.toLowerCase().includes('headquarter')).length;
-  const mfgCount = facilities.filter(f => f.type?.toLowerCase().includes('manufacturing')).length;
-  const rdCount = facilities.filter(f => f.type?.toLowerCase().includes('research') || f.type?.toLowerCase().includes('r&d')).length;
+  const countries = Array.from(new Set(facilities.map((f: any) => f.country).filter(Boolean)));
+  const hqCount = facilities.filter((f: any) => f.type?.toLowerCase().includes('headquarter')).length;
+  const mfgCount = facilities.filter((f: any) => f.type?.toLowerCase().includes('manufacturing')).length;
+  const rdCount = facilities.filter((f: any) => f.type?.toLowerCase().includes('research') || f.type?.toLowerCase().includes('r&d')).length;
 
   return (
     <div className="w-full flex flex-col gap-6">

@@ -2,7 +2,8 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShieldCheck, MapPin, Building2, Calendar, Globe, Bookmark, Download, Phone, Mail } from 'lucide-react';
-import { Company } from '@prisma/client';
+import { Company } from '@/types/company';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 
 type CompanyWithTagline = Company & { tagline?: string; aboutDescription?: string };
 
@@ -34,11 +35,19 @@ export default function Hero({ company }: { company: any }) {
         <div className="flex flex-col w-full max-w-[600px]">
           
           {/* Title Area */}
-          <div className="flex items-center gap-4 mb-4 mt-6">
-            <h1 className="text-[44px] font-black text-slate-900 tracking-tight leading-none">{company.name}</h1>
-            <span className="flex items-center gap-1 bg-[#10B981] text-white px-2 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase">
-              <ShieldCheck size={12} className="fill-[#10B981] text-white"/> Verified
-            </span>
+          <div className="flex items-start gap-6 mb-4 mt-6">
+            <CompanyLogo slug={company.slug} name={company.name} />
+            <div className="flex flex-col justify-center pt-1">
+              <div className="flex items-center gap-4 mb-2">
+                <h1 className="text-[44px] font-black text-slate-900 tracking-tight leading-none">{company.name}</h1>
+                <span className="flex items-center gap-1 bg-[#10B981] text-white px-2 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase h-fit mt-2">
+                  <ShieldCheck size={12} className="fill-[#10B981] text-white"/> Verified
+                </span>
+              </div>
+              <div className="flex items-center gap-3 text-sm font-semibold text-[#2950DA]">
+                 {company.categoryName || company.category || 'Life Sciences'} • {company.country || 'Global'}
+              </div>
+            </div>
           </div>
 
           {company.tagline && (
